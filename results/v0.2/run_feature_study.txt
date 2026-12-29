@@ -1,0 +1,74 @@
+"""Evaluate the look-ahead planner and repair verification; writes results/features.json."""
+import json
+import multiprocessing as mp
+import os
+import sys
+import time
+from pathlib import Path
+
+for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+    os.environ.setdefault(var, "1")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from circuitclinic.benchmark import paired_difference, run_case, summarise, wilson  # noqa: E402
+from circuitclinic.circuit import RLCCircuit  # noqa: E402
+from circuitclinic.faults import HYPOTHESES, FaultModel, generate_scenario  # noqa: E402
+from circuitclinic.investigation import Investigation  # noqa: E402
+from circuitclinic.measurement import Instruments  # noqa: E402
+from circuitclinic.repair import recommended_repair, start_verification  # noqa: E402
+
+TEST = 100_000  # the same units as the main benchmark
+
+
+def case(kw):
+    return run_case(**kw)
+
+
+def finish(inv):
+    test = inv.first_test
+    while True:
+        inv.record(inv.simulate(test), "planner")
+        if inv.verdict().status != "open":
+            return inv
+        test = inv.ranking[0].test
+
+
+def repair_case(arg):
+    seed, h, partial = arg
+    model = FaultModel()
+    inv = finish(Investigation(RLCCircuit(), model, Instruments(), generate_scenario(seed, model, h)))
+    parts = HYPOTHESES[h][:-1] if partial else recommended_repair(inv.posterior).parts
+    check = finish(start_verification(inv, parts))
+    signed_off = check.verdict().headline == "Repair verified"
+    return {"really_healthy": check.scenario.h_index == 0, "signed_off": signed_off, "tests": len(check.log)}
+
+
+def rate(rows):
+    k = sum(r["signed_off"] for r in rows)
+    return {"n": len(rows), "signed_off": k, "share": k / len(rows), "ci": wilson(k, len(rows)),
+            "mean_tests": sum(r["tests"] for r in rows) / len(rows)}
+
+
+if __name__ == "__main__":
+    t0, out = time.time(), {}
+    with mp.Pool() as pool:
+        rep = pool.map(repair_case, [(300_000 + 1000 * h + i, h, False) for h in range(1, 8) for i in range(40)], chunksize=4)
+        part = pool.map(repair_case, [(300_000 + 1000 * h + i, h, True) for h in range(4, 8) for i in range(40)], chunksize=4)
+        out["repair"] = {"good": rate([r for r in rep if r["really_healthy"]]),
+                         "recommended_total": len(rep), "missed_part": rate([r for r in rep if not r["really_healthy"]]), "partial": rate([r for r in part if not r["really_healthy"]])}
+        print(out["repair"], f"{time.time() - t0:.0f}s", flush=True)
+        for level, n in ((1, 60), (4, 25)):
+            ins = Instruments(noise_scale=level)
+            base = TEST if level == 1 else TEST + 50_000
+            res = {}
+            for s in ("adaptive", "lookahead"):
+                jobs = [dict(strategy=s, seed=base + 1000 * h + i, h_index=h, assumed=ins, budget=8 if level > 1 else 5)
+                        for h in range(8) for i in range(n)]
+                res[s] = summarise(pool.map(case, jobs, chunksize=2))
+            a, b = res["adaptive"], res["lookahead"]
+            out[f"noise_{level}"] = {s: {k: r[k] for k in ("n", "confident_correct", "confident_correct_ci", "confident_wrong", "undecided", "mean_tests", "mean_cost", "mean_ms_per_step")} for s, r in res.items()} | {
+                "tests_saved": paired_difference(a["stop_tests"], b["stop_tests"]), "cost_saved": paired_difference(a["stop_cost"], b["stop_cost"])}
+            print(level, out[f"noise_{level}"], f"{time.time() - t0:.0f}s", flush=True)
+    (ROOT / "results" / "features.json").write_text(json.dumps(out, indent=1))
+    print("done")

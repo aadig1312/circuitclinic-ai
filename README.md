@@ -1,27 +1,28 @@
 # CircuitClinic AI
 
-**Don't just identify the fault. Discover which test will prove it.**
+**Don't just guess the fault. Find the test that proves it.**
 
-AI fault diagnosis for electronic circuits, starting with hospital equipment. By NexForgeAI_26 for OpenVerse '26.
+AI fault diagnosis for electronic circuits, shown on a simulated medical power supply. By NexForgeAI_26 for OpenVerse '26.
 
 Different broken parts can cause the same symptom. CircuitClinic AI works out which test will prove the real cause, then helps plan the repair and checks that it
-worked. **We diagnose equipment electronics, not diseases or patients.** The hospital case is a simulated, fictional training unit.
+worked. **We diagnose equipment electronics, not diseases or patients.** The medical case is a simulated, fictional training unit.
 
-![Guided demo](docs/images/guided_demo.png)
+![Home page](docs/images/home.png)
+
+![Finding the fault](docs/images/find_the_fault.png)
 
 ## Start
 - **Windows:** double-click `run_windows.bat`
 - **Mac or Linux:** `sh run_mac_linux.sh`
 
-You need Python 3.12 or newer. The first start downloads free libraries. Then press **Start the guided demo**.
+You need Python 3.12 or newer. The first start downloads free libraries. Then press **Try it on a faulty power supply**.
 
 ## What you can do
-- **Guided demo:** the whole story in about 90 seconds.
 - **Find the fault:** the main demo. A realistic medical power-supply filter with capacitor ageing. Diagnose, prove, repair and verify, or type in your own readings.
 - **Does it work?:** the evidence on one page.
 - **Beat the AI:** you and the AI diagnose the same hidden fault.
 - **Your tools:** which faults your instruments can prove, and which they never can.
-- **Investigate:** a full case or your own readings, up to a technician-signed service report.
+- **Guided demo and Investigate** (under More tools): the basic filter, as a full case or with your own readings, up to a technician-signed service report.
 
 ## Results (simulation only)
 **Medical power supply** (version 0.5), the same 480 hidden units for every strategy:
@@ -65,4 +66,4 @@ python scripts/make_benchmark_report.py
 
 ## Limits
 Two filter circuits. The basic one has ideal parts; the medical supply model adds ESR, joint resistance and a load. Drifts in any combination, but only one open or short circuit at a time. Not tested on real hardware or real medical equipment. It never
-certifies equipment as safe. No language model is used.
+certifies equipment as safe. The diagnosis uses probability and circuit equations, not a language model. An AI assistant (LLM) helped with coding, testing and documentation.

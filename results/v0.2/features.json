@@ -1,0 +1,111 @@
+{
+ "repair": {
+  "good": {
+   "n": 274,
+   "signed_off": 274,
+   "share": 1.0,
+   "ci": [
+    0.9861734167957571,
+    1.0
+   ],
+   "mean_tests": 2.0
+  },
+  "recommended_total": 280,
+  "partial": {
+   "n": 160,
+   "signed_off": 0,
+   "share": 0.0,
+   "ci": [
+    0.0,
+    0.023447036650032713
+   ],
+   "mean_tests": 2.0625
+  },
+  "missed_part": {
+   "n": 6,
+   "signed_off": 0,
+   "share": 0.0,
+   "ci": [
+    0.0,
+    0.3903430336530645
+   ],
+   "mean_tests": 2.8333333333333335
+  }
+ },
+ "noise_1": {
+  "adaptive": {
+   "n": 480,
+   "confident_correct": 0.9895833333333334,
+   "confident_correct_ci": [
+    0.975849580284769,
+    0.9955427100846411
+   ],
+   "confident_wrong": 0.010416666666666666,
+   "undecided": 0.0,
+   "mean_tests": 2.654166666666667,
+   "mean_cost": 3.5479166666666666,
+   "mean_ms_per_step": 63.38610992833281
+  },
+  "lookahead": {
+   "n": 480,
+   "confident_correct": 0.9895833333333334,
+   "confident_correct_ci": [
+    0.975849580284769,
+    0.9955427100846411
+   ],
+   "confident_wrong": 0.010416666666666666,
+   "undecided": 0.0,
+   "mean_tests": 2.66875,
+   "mean_cost": 3.603125,
+   "mean_ms_per_step": 235.1878594787508
+  },
+  "tests_saved": [
+   -0.014583333333333334,
+   -0.05,
+   0.01875
+  ],
+  "cost_saved": [
+   -0.05520833333333333,
+   -0.11565104166666666,
+   0.003125
+  ]
+ },
+ "noise_4": {
+  "adaptive": {
+   "n": 200,
+   "confident_correct": 0.955,
+   "confident_correct_ci": [
+    0.9167024063390322,
+    0.9761477282752958
+   ],
+   "confident_wrong": 0.02,
+   "undecided": 0.025,
+   "mean_tests": 3.435,
+   "mean_cost": 5.0625,
+   "mean_ms_per_step": 42.9954527075013
+  },
+  "lookahead": {
+   "n": 200,
+   "confident_correct": 0.945,
+   "confident_correct_ci": [
+    0.9042120755340645,
+    0.9690149791986299
+   ],
+   "confident_wrong": 0.03,
+   "undecided": 0.025,
+   "mean_tests": 3.785,
+   "mean_cost": 5.4175,
+   "mean_ms_per_step": 318.9637986893766
+  },
+  "tests_saved": [
+   -0.35,
+   -0.5,
+   -0.195
+  ],
+  "cost_saved": [
+   -0.355,
+   -0.63,
+   -0.0875
+  ]
+ }
+}
