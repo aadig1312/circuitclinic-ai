@@ -1,0 +1,5 @@
+{"units": 440, "duel": {
+ "guess": {"fixed_first_time": 232, "ci": [0.480588282996933, 0.5734850620883405], "fixed_in_the_end": 440, "healthy_parts_renewed": 186, "units_with_waste": 172, "mean_rounds": 1.6181818181818182, "mean_readings": 1.0},
+ "prove": {"fixed_first_time": 429, "ci": [0.9557931315771798, 0.9859842953246697], "fixed_in_the_end": 437, "healthy_parts_renewed": 48, "units_with_waste": 48, "mean_rounds": 1.0136363636363637, "mean_readings": 5.154545454545454}},
+"designs": {"circuits": 40, "units": 480, "correct": 429, "wrong": 5, "undecided": 46, "flagged": 0, "ci": [0.8629877992744017, 0.9182596172354645], "mean_tests": 3.1020833333333333,
+ "correct_per_circuit": [9, 12, 12, 12, 12, 12, 12, 7, 12, 11, 11, 12, 11, 12, 9, 12, 12, 12, 11, 12, 12, 7, 11, 12, 12, 11, 9, 10, 11, 8, 7, 12, 11, 8, 11, 12, 8, 12, 8, 12]}}

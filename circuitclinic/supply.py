@@ -147,6 +147,29 @@ class SupplyModel:
 
 
 DESIGN = SupplyFilter()
+# Design values that users may enter. scripts/run_round3_benchmark.py tests circuits drawn from these ranges.
+DESIGN_LIMITS = {"Rs": (0.01, 1.0), "L": (10e-6, 10e-3), "C": (10e-6, 4700e-6), "ESR": (0.01, 1.0), "Rload": (5.0, 1000.0)}
+
+
+def check_design(c: SupplyFilter) -> str | None:
+    """Why a circuit is outside what we tested, in plain words, or None."""
+    if not 50 <= c.f0 <= 10_000:
+        return "This filter's natural frequency is outside the 50 Hz to 10 kHz range we tested."
+    if c.Rs + c.ESR > 2 * c.z0:
+        return "Resistance hides the choke and capacitor in this filter, so their faults would look alike."
+    if c.Rload < 2 * c.z0:
+        return "The load is too heavy for this filter, so it hides faults."
+    return None
+
+
+def random_design(rng) -> SupplyFilter:
+    """A random circuit that passes check_design. Used for testing."""
+    while True:
+        c = SupplyFilter(**{k: float(np.exp(rng.uniform(np.log(lo), np.log(hi)))) for k, (lo, hi) in DESIGN_LIMITS.items()})
+        if check_design(c) is None:
+            return c
+
+
 # "Field mode": real circuits never match the equations exactly, so allow for model error as
 # well as meter error. Calibrated on separate units from blind_bench.py (typical difference:
 # gain 0.17 dB, phase 1.7 degrees, current 0.23 dB). Used whenever readings are typed in.
@@ -160,12 +183,12 @@ def field_instruments() -> Instruments:
 DEMO_SEED, DEMO_H = 22, 5  # fixed teaching case: bad joint + aged capacitor
 
 
-def supply_case(seed: int | None = DEMO_SEED, h: int | None = DEMO_H, kinds=KINDS, instruments=None) -> Investigation:
-    """A hidden simulated unit, or seed=None to type in real readings."""
+def supply_case(seed: int | None = DEMO_SEED, h: int | None = DEMO_H, kinds=KINDS, instruments=None, circuit: SupplyFilter = DESIGN) -> Investigation:
+    """A hidden simulated unit, or seed=None to type in real readings. `circuit` holds the design values."""
     model = SupplyModel()
     # The teaching unit was drawn from the narrower ranges and is kept unchanged.
     unit = None if seed is None else generate_scenario(seed, SupplyModel(narrow=(seed, h) == (DEMO_SEED, DEMO_H)), h)
-    return Investigation(DESIGN, model, instruments or (field_instruments() if seed is None else Instruments()), unit, kinds=kinds)
+    return Investigation(circuit, model, instruments or (field_instruments() if seed is None else Instruments()), unit, kinds=kinds)
 
 
 def run_to_end(inv: Investigation) -> Investigation:
@@ -197,14 +220,20 @@ def recommended_repair(post, enough: float = 0.95) -> tuple[tuple, float]:
     return min((r for r in repair_options(post) if r[1] >= enough), key=lambda r: (len(r[0]), -r[1]))
 
 
+def broken_parts(sc: Scenario) -> tuple:
+    """The parts that are really faulty. A series break is in the joint or the choke winding, never both."""
+    if sc.h_index == SERIES_OPEN:
+        return (str(np.random.default_rng([sc.seed, 6]).choice(["joint", "choke"])),)
+    return HYPOTHESES[sc.h_index]
+
+
 def repaired_unit(sc: Scenario, parts, model: SupplyModel) -> Scenario:
     """The hidden unit after the technician really renews `parts`."""
     seed = sc.seed + 5_000_000
     rng = np.random.default_rng([seed, 1])
     fresh, theta = model.sample(0, 1, rng)[0], np.array(sc.theta)
     if sc.h_index == SERIES_OPEN:
-        broken = str(np.random.default_rng([sc.seed, 6]).choice(["joint", "choke"]))
-        left = () if broken in parts else ("joint", "choke")
+        left = () if broken_parts(sc)[0] in parts else ("joint", "choke")
         if left == ():
             theta[0] = fresh[0]
     else:
@@ -264,9 +293,9 @@ def part_rows(inv: Investigation, h: int) -> list[dict]:
     return rows
 
 
-def describe_truth(sc: Scenario) -> str:
+def describe_truth(sc: Scenario, circuit: SupplyFilter = DESIGN) -> str:
     from .explain import eng
     if sc.h_index >= N_DRIFT:
         return NAMES[sc.h_index]
-    real = DESIGN.values * np.exp(sc.theta)
+    real = circuit.values * np.exp(sc.theta)
     return ", ".join(f"{n} {eng(v, u)}" for n, v, u in zip(("series resistance", "inductance", "capacitance", "ESR"), real, UNITS))

@@ -37,8 +37,17 @@ st.html(ui.stats([
     (f"{share(f):.0%}", f"correct on circuits built in separate software, with effects the AI was never told about. {f['wrong_part'] / f['n']:.1%} wrong, {f['undecided'] / f['n']:.0%} “not sure”"),
     (f"{r['noise']['known']['adaptive'][2]['confident_correct']:.0%}", "correct with four times the normal measurement noise"),
     (f"{share(q['10']):.0%}", "correct when we told it that the true cause was ten times rarer than we normally assume"),
-    (f"{share(r['ranges']['severe']['wide']):.0%}", f"correct on extreme faults. Our earlier version managed {share(r['ranges']['severe']['narrow']):.0%}, so we fixed it"),
+    (f"{share(r['ranges']['severe']['wide']):.0%}", f"correct on extreme faults. Our earlier version managed {share(r['ranges']['severe']['narrow']):.1%}, so we fixed it"),
 ]))
+extra = path.with_name("round3.json")
+if extra.exists():
+    x = json.loads(extra.read_text())
+    d, g, pv, n = x["designs"], x["duel"]["guess"], x["duel"]["prove"], x["units"]
+    st.subheader("New in Round 3", divider="gray")
+    st.html(ui.stats([
+        (f"{d['correct'] / d['units']:.1%}", f"correct on {d['circuits']} different circuits that we did not design it around. {d['wrong'] / d['units']:.1%} wrong, {d['undecided'] / d['units']:.1%} “not sure”"),
+        (f"{pv['fixed_first_time'] / n:.1%}", f"of {n} broken units repaired at the first attempt. Replacing the likeliest part managed {g['fixed_first_time'] / n:.1%}"),
+    ]))
 st.subheader("Why capacitor ageing matters", divider="gray")
 w, wo = r["ablation"]["with_ageing_model"], r["ablation"]["without_ageing_model"]
 rows([("Our model, with ageing", share(w), f"{share(w):.0%} right"), ("Same AI without ageing", share(wo), f"{share(wo):.0%} right")])

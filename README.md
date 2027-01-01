@@ -19,6 +19,9 @@ You need Python 3.12 or newer. The first start downloads free libraries. Then pr
 
 ## What you can do
 - **Find the fault:** the main demo. A realistic medical power-supply filter with capacitor ageing. Diagnose, prove, repair and verify, or type in your own readings.
+- **Guess or prove?** (new in Round 3): the same broken unit, repaired by guessing and by proof, side by side.
+- **My own circuit** (new in Round 3, inside Find the fault): type in your own filter's design values.
+- **Repair job card** (new in Round 3): download the cause, every reading, the repair and the check as one printable page.
 - **Does it work?:** the evidence on one page.
 - **Beat the AI:** you and the AI diagnose the same hidden fault.
 - **Your tools:** which faults your instruments can prove, and which they never can.
@@ -33,6 +36,16 @@ You need Python 3.12 or newer. The first start downloads free libraries. Then pr
 | Correctly confirmed | **96.7%** | 94.0% | 89.8% | 84.6% |
 
 On circuits simulated in ngspice with effects the AI is not told about, field mode gives: 87.9% right, 1.5% wrong, 10.6% not sure, 0.0% flagged. Details: [medical supply model](docs/MEDICAL_SUPPLY_MODEL.md).
+
+**Round 3 tests** (version 0.6), on fresh simulated units:
+
+| 440 broken units | Guess and replace | CircuitClinic |
+|---|---|---|
+| Repaired at the first attempt | 52.7% | **97.5%** |
+| Healthy parts renewed for nothing | 186 | **48** |
+| Readings per unit, including the check | 1.0 | 5.2 |
+
+The guesser is a simple computer rule, not a person. On 40 random filter circuits (480 units) the AI was 89.4% right, 1.0% wrong and 9.6% not sure.
 
 **Basic RLC filter.** Average tests needed on the same 520 hidden units:
 
@@ -49,6 +62,7 @@ pip install -r requirements-dev.txt
 python -m pytest                          # about 5 minutes
 python scripts/run_benchmark.py           # about 25 minutes on 2 cores
 python scripts/run_supply_benchmark.py    # about 31 minutes on 2 cores
+python scripts/run_round3_benchmark.py    # about 4 minutes on 2 cores
 python scripts/make_benchmark_report.py
 ```
 
@@ -66,4 +80,4 @@ python scripts/make_benchmark_report.py
 
 ## Limits
 Two filter circuits. The basic one has ideal parts; the medical supply model adds ESR, joint resistance and a load. Drifts in any combination, but only one open or short circuit at a time. Not tested on real hardware or real medical equipment. It never
-certifies equipment as safe. The diagnosis uses probability and circuit equations, not a language model. An AI assistant (LLM) helped with coding, testing and documentation.
+certifies equipment as safe. The diagnosis uses probability and circuit equations, not a language model. An AI assistant (LLM) helped with coding, testing and documentation. The Round 3 features were drafted and tested with an external AI assistant, then added to this repository in the NexusCode Event IDE.

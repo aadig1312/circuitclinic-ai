@@ -1,6 +1,6 @@
 # Testing report
 
-Version 0.5, run on 29 December 2026: **177 passed, 0 failed, 0 skipped** (about 5 minutes, Python 3.13, ngspice 42). Command: `python -m pytest`.
+Version 0.6, run on 1 January 2027: **189 passed, 0 failed, 0 skipped** (about 5 minutes, Python 3.13, ngspice 42). Command: `python -m pytest`.
 
 | Area | What is checked |
 |---|---|
@@ -16,8 +16,9 @@ Version 0.5, run on 29 December 2026: **177 passed, 0 failed, 0 skipped** (about
 | Service report | No approval without a named person, every statement and a passed repair check; new readings cancel an approval |
 | Real circuit check | Recovers a circuit solved independently with winding and sense resistance |
 | Medical supply | Response matches a nodal solver and ngspice; probabilities match brute force within 0.06; every cause found; incomplete repair caught; page workflow |
+| Round 3 features | Own circuits diagnosed, repaired and verified; unsuitable designs explained; both sides of Guess or prove get the same unit; scoring; job card contents; both pages |
 | Benchmark | Statistics checked on a hand-worked example |
-| Application | All eleven pages load; the demo reaches the right answer; the truth stays hidden; typed readings work; the report is complete |
+| Application | All pages load; the demo reaches the right answer; the truth stays hidden; typed readings work; the report is complete |
 
 ## Problems found and fixed during development
 - The first ambiguity test used an example whose rival explanations lay outside the modelled fault range, so the engine was right to be more certain than the test expected. The example was replaced; the engine was not changed.

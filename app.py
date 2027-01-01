@@ -22,6 +22,11 @@ h1{font-size:2.1rem!important;letter-spacing:-.01em} h2{font-size:1.35rem!import
 .cc-bar.top{font-weight:600} .cc-bar.top .fill{background:#ff6b35} .cc-bar.top.sure .fill{background:#0b7a5b} .cc-bar .v{text-align:right;font-variant-numeric:tabular-nums}
 .cc-trail{display:flex;flex-wrap:wrap;gap:10px} .cc-trail>div{flex:1 1 200px;border:1px solid #d5deda;border-radius:10px;padding:10px 14px;font-size:.9rem;color:#40595a}
 .cc-trail b{color:#10302f;display:block;font-size:.98rem;margin:2px 0}
+.cc-step{display:flex;gap:12px;align-items:flex-start;margin:9px 0;color:#40595a} .cc-step b{color:#10302f}
+.cc-step>span{flex:0 0 26px;height:26px;border-radius:50%;background:#eef2ef;color:#073b3a;font-weight:600;text-align:center;line-height:26px;font-size:.9rem}
+.cc-step.ok>span{background:#0b7a5b;color:#fff} .cc-step.ok b{color:#0b7a5b} .cc-step.bad>span{background:#b3261e;color:#fff} .cc-step.bad b{color:#b3261e}
+.cc-chips{display:flex;flex-wrap:wrap;gap:8px} .cc-chip{flex:1 1 120px;border-radius:9px;padding:8px 11px;font-size:.85rem;background:#f3f6f3;color:#40595a}
+.cc-chip b{color:#10302f;font-size:.95rem} .cc-chip.ok{background:#d3e6df} .cc-chip.warn{background:#ffe9b8} .cc-chip.bad{background:#f7d4d1}
 .cc-row{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:14px;align-items:center;margin:9px 0}
 </style>""")
 st.logo(str(Path(__file__).parent / "assets" / "logo.svg"), size="large")
@@ -30,6 +35,7 @@ page = st.navigation({
     "": [
         st.Page("views/overview.py", title="Home", icon=":material/home:", default=True),
         st.Page("views/power_supply.py", title="Find the fault", icon=":material/troubleshoot:"),
+        st.Page("views/duel.py", title="Guess or prove?", icon=":material/compare_arrows:"),
         st.Page("views/challenge.py", title="Beat the AI", icon=":material/sports_score:"),
         st.Page("views/results.py", title="Does it work?", icon=":material/verified:"),
     ],

@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 27 December 2026. Levels: Not started, In progress, Implemented, Tested (automated tests pass), Verified (also checked against an independent method or in a real browser).
+Last updated: 1 January 2027. Levels: Not started, In progress, Implemented, Tested (automated tests pass), Verified (also checked against an independent method or in a real browser).
 
 | Milestone | Status | Evidence |
 |---|---|---|
@@ -25,4 +25,5 @@ Last updated: 27 December 2026. Levels: Not started, In progress, Implemented, T
 | Beat the AI | Tested | Fairness and scoring rules in `tests/test_v3.py` |
 | Your tools | Tested | Results from `results/benchmark.json` |
 | Service report with technician approval | Tested | Refuses approval without a name, all statements and a passed repair check |
+| Guess or prove, own circuits, repair job card (0.6) | Tested | `tests/test_round3.py`, `results/round3.json` |
 | Medical supply model with capacitor ageing (0.5) | Verified | `tests/test_supply.py`, ngspice, `results/supply_benchmark.json` |
